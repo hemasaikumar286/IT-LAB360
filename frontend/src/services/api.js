@@ -6,7 +6,7 @@ const api = axios.create({
     "Content-Type": "application/json",
   },
 });
-
+const API_URL = import.meta.env.VITE_API_URL;
 // Attach authentication token automatically
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
