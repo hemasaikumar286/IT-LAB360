@@ -1,16 +1,14 @@
 import axios from "axios";
 
-const api = axios.create({
-  baseURL:
-    import.meta.env.VITE_API_URL ||
-    "http://localhost:5000/api",
+const API_URL = import.meta.env.VITE_API_URL;
 
+const api = axios.create({
+  baseURL: `${API_URL}/api`,
   headers: {
-    "Content-Type": "application/json",
-  },
+    "Content-Type": "application/json"
+  }
 });
 
-// Attach authentication token automatically
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
 
@@ -21,21 +19,18 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// AUTHENTICATION
 export const authAPI = {
-  login: (data) => api.post("/auth/login", data),
+  login: (data) => api.post("/auth/login", data)
 };
 
-// LABORATORIES
 export const laboratoryAPI = {
   getAll: () => api.get("/laboratories"),
   add: (data) => api.post("/laboratories", data),
   update: (id, data) => api.put(`/laboratories/${id}`, data),
   delete: (id) => api.delete(`/laboratories/${id}`),
-  restore: (id) => api.patch(`/laboratories/${id}/restore`),
+  restore: (id) => api.patch(`/laboratories/${id}/restore`)
 };
 
-// EQUIPMENT
 export const getEquipment = (labId) =>
   api.get("/equipment", { params: { lab_id: labId } });
 
@@ -48,8 +43,8 @@ export const updateEquipment = (id, data) =>
 export const deleteEquipment = (id) =>
   api.delete(`/equipment/${id}`);
 
-// COMPLAINTS
-export const getComplaints = () => api.get("/complaints");
+export const getComplaints = () =>
+  api.get("/complaints");
 
 export const addComplaint = (data) =>
   api.post("/complaints", data);
@@ -60,8 +55,8 @@ export const updateComplaint = (id, data) =>
 export const deleteComplaint = (id) =>
   api.delete(`/complaints/${id}`);
 
-// USERS
-export const getUsers = () => api.get("/users");
+export const getUsers = () =>
+  api.get("/users");
 
 export const addUser = (data) =>
   api.post("/users", data);

@@ -16,37 +16,20 @@ const { authenticateToken } = require("./middleware/authMiddleware");
 
 const app = express();
 
-// SECURITY
 app.use(helmet());
 
-// CORS
-const allowedOrigins = [
-  "http://localhost:5173",
-  "https://it-lab-360-hsk.vercel.app",
-];
-
 app.use(cors({
-  origin: function (origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error("Not allowed by CORS"));
-    }
-  }
+  origin: [
+    "http://localhost:5173",
+    "https://it-lab-360-hsk.vercel.app"
+  ],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
 app.use(express.json());
 
-// PUBLIC AUTHENTICATION
-app.use("/api/auth", authRoutes);
-
-// PROTECTED ROUTES
-app.use("/api/laboratories", authenticateToken, laboratoryRoutes);
-app.use("/api/equipment", authenticateToken, equipmentRoutes);
-app.use("/api/complaints", authenticateToken, complaintRoutes);
-app.use("/api/users", authenticateToken, usersRoutes);
-
-// HOME
+// Public routes
 app.get("/", (req, res) => {
   res.json({
     success: true,
@@ -55,7 +38,6 @@ app.get("/", (req, res) => {
   });
 });
 
-// HEALTH CHECK
 app.get("/api/health", (req, res) => {
   res.json({
     success: true,
@@ -63,15 +45,34 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// UNKNOWN API ROUTES
+// Authentication route - PUBLIC
+app.use("/api/auth", authRoutes);
+
+// Protected routes
+app.use("/api/laboratories", authenticateToken, laboratoryRoutes);
+app.use("/api/equipment", authenticateToken, equipmentRoutes);
+app.use("/api/complaints", authenticateToken, complaintRoutes);
+app.use("/api/users", authenticateToken, usersRoutes);
+
+// 404 handler
 app.use((req, res) => {
   res.status(404).json({
     success: false,
-    message: "API endpoint not found"
+    message: "API endpoint not found",
+    path: req.originalUrl
   });
 });
 
-// SERVER
+// Error handler
+app.use((err, req, res, next) => {
+  console.error("Server error:", err);
+
+  res.status(500).json({
+    success: false,
+    message: "Internal server error"
+  });
+});
+
 const PORT = process.env.PORT || 5000;
 
 async function startServer() {
