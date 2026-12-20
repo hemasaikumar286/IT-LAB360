@@ -1,41 +1,29 @@
-const { pool } = require("../config/db");
-const bcrypt = require("bcrypt");
+const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const { pool } = require("../config/db");
 
-async function login(req, res) {
+const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    if (
-      typeof email !== "string" ||
-      typeof password !== "string" ||
-      !email.trim() ||
-      !password
-    ) {
+    if (!email || !password) {
       return res.status(400).json({
         success: false,
         message: "Email and password are required"
       });
     }
 
-    if (!process.env.JWT_SECRET) {
-      console.error("JWT_SECRET is missing from .env");
-      return res.status(500).json({
-        success: false,
-        message: "Authentication configuration error"
-      });
-    }
-
-    const [users] = await pool.query(
+    // Find user in database
+    const [users] = await pool.execute(
       `SELECT user_id, full_name, email, password_hash,
               role, lab_id, is_active
        FROM users
        WHERE email = ?
        LIMIT 1`,
-      [email.trim().toLowerCase()]
+      [email.trim()]
     );
 
-    if (!users.length) {
+    if (users.length === 0) {
       return res.status(401).json({
         success: false,
         message: "Invalid email or password"
@@ -47,10 +35,11 @@ async function login(req, res) {
     if (!user.is_active) {
       return res.status(403).json({
         success: false,
-        message: "Your account is inactive. Contact administrator."
+        message: "Your account is inactive"
       });
     }
 
+    // Verify password
     const passwordMatch = await bcrypt.compare(
       password,
       user.password_hash
@@ -63,17 +52,20 @@ async function login(req, res) {
       });
     }
 
+    // Generate JWT token
     const token = jwt.sign(
       {
         user_id: user.user_id,
+        email: user.email,
         role: user.role,
         lab_id: user.lab_id
       },
       process.env.JWT_SECRET,
-      { expiresIn: "8h" }
+      { expiresIn: "1d" }
     );
 
-    await pool.query(
+    // Update last login
+    await pool.execute(
       "UPDATE users SET last_login = NOW() WHERE user_id = ?",
       [user.user_id]
     );
@@ -84,7 +76,7 @@ async function login(req, res) {
       token,
       user: {
         user_id: user.user_id,
-        name: user.full_name,
+        full_name: user.full_name,
         email: user.email,
         role: user.role,
         lab_id: user.lab_id
@@ -92,13 +84,13 @@ async function login(req, res) {
     });
 
   } catch (error) {
-    console.error("Login error:", error);
+    console.error("Login Error:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Unable to login"
+      message: "Internal server error"
     });
   }
-}
+};
 
 module.exports = { login };
