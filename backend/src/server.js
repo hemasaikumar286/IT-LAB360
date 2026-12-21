@@ -22,7 +22,7 @@ app.use(cors({
   origin: [
     "http://localhost:5173",
     "https://it-lab-360-hsk.vercel.app",
-    "https://it-lab360-hsk.vercel.app/"
+    "https://it-lab360-hsk.vercel.app"
   ],
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]
