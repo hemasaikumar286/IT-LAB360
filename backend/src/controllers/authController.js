@@ -4,8 +4,10 @@ const { pool } = require("../config/db");
 
 async function login(req, res) {
   try {
-    console.log("LOGIN BODY:", req.body);
-
+  console.log("LOGIN ATTEMPT:", {
+  hasEmail: !!(req.body?.email || req.body?.username),
+  hasPassword: !!req.body?.password
+});
     const email = req.body?.email || req.body?.username;
     const password = req.body?.password;
 
