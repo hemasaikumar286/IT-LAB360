@@ -6,14 +6,15 @@ const pool = mysql.createPool({
   port: Number(process.env.DB_PORT || 4000),
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
+  database: process.env.DB_NAME || "itlab360",
 
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
 
   ssl: {
-    minVersion: "TLSv1.2"
+    minVersion: "TLSv1.2",
+    rejectUnauthorized: true
   }
 });
 
@@ -38,7 +39,4 @@ async function testConnection() {
   }
 }
 
-module.exports = {
-  pool,
-  testConnection
-};
+module.exports = { pool, testConnection };
