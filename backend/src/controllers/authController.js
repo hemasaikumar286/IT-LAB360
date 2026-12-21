@@ -4,22 +4,12 @@ const { pool } = require("../config/db");
 
 async function login(req, res) {
   try {
-    const email = req.body.email || req.body.username;
-const password = req.body.password;
+    console.log("LOGIN BODY:", req.body);
 
-if (!email || !password) {
-  return res.status(400).json({
-    success: false,
-    message: "Email and password are required"
-  });
-}
+    const email = req.body?.email || req.body?.username;
+    const password = req.body?.password;
 
-    if (
-      typeof email !== "string" ||
-      typeof password !== "string" ||
-      !email.trim() ||
-      !password
-    ) {
+    if (!email || !password) {
       return res.status(400).json({
         success: false,
         message: "Email and password are required"
@@ -28,7 +18,7 @@ if (!email || !password) {
 
     const [users] = await pool.execute(
       `SELECT user_id, full_name, email, password_hash,
-              role, lab_id, is_active
+       role, lab_id, is_active
        FROM users
        WHERE email = ?
        LIMIT 1`,
@@ -63,10 +53,6 @@ if (!email || !password) {
       });
     }
 
-    if (!process.env.JWT_SECRET) {
-      throw new Error("JWT_SECRET is missing");
-    }
-
     const token = jwt.sign(
       {
         user_id: user.user_id,
@@ -75,11 +61,6 @@ if (!email || !password) {
       },
       process.env.JWT_SECRET,
       { expiresIn: "8h" }
-    );
-
-    await pool.execute(
-      "UPDATE users SET last_login = NOW() WHERE user_id = ?",
-      [user.user_id]
     );
 
     return res.json({
