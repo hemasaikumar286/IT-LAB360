@@ -4,7 +4,15 @@ const { pool } = require("../config/db");
 
 async function login(req, res) {
   try {
-    const { email, password } = req.body;
+    const email = req.body.email || req.body.username;
+const password = req.body.password;
+
+if (!email || !password) {
+  return res.status(400).json({
+    success: false,
+    message: "Email and password are required"
+  });
+}
 
     if (
       typeof email !== "string" ||
