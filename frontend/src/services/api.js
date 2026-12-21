@@ -1,14 +1,13 @@
 import axios from "axios";
 
-const API_URL = import.meta.env.VITE_API_URL;
-
 const api = axios.create({
-  baseURL: `${API_URL}/api`,
+  baseURL: import.meta.env.VITE_API_URL,
   headers: {
-    "Content-Type": "application/json"
-  }
+    "Content-Type": "application/json",
+  },
 });
 
+// Attach authentication token
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
 
@@ -19,52 +18,46 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Authentication
 export const authAPI = {
-  login: (data) => api.post("/auth/login", data)
+  login: (data) => api.post("/api/auth/login", data),
 };
 
+// Laboratories
 export const laboratoryAPI = {
-  getAll: () => api.get("/laboratories"),
-  add: (data) => api.post("/laboratories", data),
-  update: (id, data) => api.put(`/laboratories/${id}`, data),
-  delete: (id) => api.delete(`/laboratories/${id}`),
-  restore: (id) => api.patch(`/laboratories/${id}/restore`)
+  getAll: () => api.get("/api/laboratories"),
+  add: (data) => api.post("/api/laboratories", data),
+  update: (id, data) => api.put(`/api/laboratories/${id}`, data),
+  delete: (id) => api.delete(`/api/laboratories/${id}`),
+  restore: (id) => api.patch(`/api/laboratories/${id}/restore`),
 };
 
+// Equipment
 export const getEquipment = (labId) =>
-  api.get("/equipment", { params: { lab_id: labId } });
+  api.get("/api/equipment", { params: { lab_id: labId } });
 
 export const addEquipment = (data) =>
-  api.post("/equipment", data);
+  api.post("/api/equipment", data);
 
 export const updateEquipment = (id, data) =>
-  api.put(`/equipment/${id}`, data);
+  api.put(`/api/equipment/${id}`, data);
 
 export const deleteEquipment = (id) =>
-  api.delete(`/equipment/${id}`);
+  api.delete(`/api/equipment/${id}`);
 
-export const getComplaints = () =>
-  api.get("/complaints");
-
-export const addComplaint = (data) =>
-  api.post("/complaints", data);
-
+// Complaints
+export const getComplaints = () => api.get("/api/complaints");
+export const addComplaint = (data) => api.post("/api/complaints", data);
 export const updateComplaint = (id, data) =>
-  api.put(`/complaints/${id}`, data);
-
+  api.put(`/api/complaints/${id}`, data);
 export const deleteComplaint = (id) =>
-  api.delete(`/complaints/${id}`);
+  api.delete(`/api/complaints/${id}`);
 
-export const getUsers = () =>
-  api.get("/users");
-
-export const addUser = (data) =>
-  api.post("/users", data);
-
+// Users
+export const getUsers = () => api.get("/api/users");
+export const addUser = (data) => api.post("/api/users", data);
 export const updateUser = (id, data) =>
-  api.put(`/users/${id}`, data);
-
-export const deleteUser = (id) =>
-  api.delete(`/users/${id}`);
+  api.put(`/api/users/${id}`, data);
+export const deleteUser = (id) => api.delete(`/api/users/${id}`);
 
 export default api;
