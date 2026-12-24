@@ -62,15 +62,17 @@ function App() {
 
   const assignedLabId = user?.lab_id;
 
-  const visibleLabs = useMemo(() => {
-    if (isAdmin) return labs;
-    if (isIncharge) {
-      return labs.filter(
-        (lab) => String(lab.id) === String(assignedLabId)
-      );
-    }
-    return [];
-  }, [labs, isAdmin, isIncharge, assignedLabId]);
+const visibleLabs = useMemo(() => {
+  if (isAdmin || isViewer) return labs;
+
+  if (isIncharge) {
+    return labs.filter(
+      (lab) => String(lab.id) === String(assignedLabId)
+    );
+  }
+
+  return [];
+}, [labs, isAdmin, isIncharge, isViewer, assignedLabId]);
 
   const visibleComplaints = useMemo(() => {
     if (isAdmin) return complaints;
